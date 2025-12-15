@@ -49,7 +49,7 @@ export default function RegisterScreen() {
       >
         <View style={styles.header}>
           <Text style={styles.title}>Create Account</Text>
-          <Text style={styles.subtitle}>Start your trading journey today</Text>
+          <Text style={styles.subtitle}>Start your financial journey today</Text>
         </View>
 
         <View style={styles.form}>
