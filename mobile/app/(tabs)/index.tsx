@@ -18,6 +18,7 @@ export default function DashboardScreen() {
       const response = await apiClient.get("/api/rates/current");
       return response.data.rates as Rate[];
     },
+    staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
   });
 
   const renderItem = ({ item }: { item: Rate }) => (
@@ -43,6 +44,9 @@ export default function DashboardScreen() {
     </View>
   );
 
+  // Only show full-screen loader on initial load (no cached data yet)
+  const showFullScreenLoader = isLoading && !rates;
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
@@ -50,7 +54,7 @@ export default function DashboardScreen() {
         <Text style={styles.subtitle}>Live currency exchange rates</Text>
       </View>
 
-      {isLoading ? (
+      {showFullScreenLoader ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={Colors.primary} />
         </View>
