@@ -14,7 +14,7 @@ const getBaseUrl = () => {
     return "http://localhost:3000";
   } else {
     // iOS - for physical devices, use your computer's local network IP
-    return "http://192.168.96.80:3000";
+    return "http://192.168.96.13:3000"; // if wifi changes, we should change it
   }
 };
 
