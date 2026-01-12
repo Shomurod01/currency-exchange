@@ -1,5 +1,5 @@
 import axios from "axios";
-import * as SecureStore from "expo-secure-store";
+import storage from "@/utils/storage";
 import { Platform } from "react-native";
 
 // For physical devices, use your computer's local network IP
@@ -30,7 +30,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   async (config) => {
-    const token = await SecureStore.getItemAsync("auth_token");
+    const token = await storage.getItemAsync("auth_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

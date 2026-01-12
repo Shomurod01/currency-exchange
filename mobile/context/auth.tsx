@@ -1,6 +1,6 @@
 import createContextHook from "@nkzw/create-context-hook";
 import { useQueryClient } from "@tanstack/react-query";
-import * as SecureStore from "expo-secure-store";
+import storage from "@/utils/storage";
 import { useRouter, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
 
@@ -29,8 +29,8 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
   useEffect(() => {
     const loadSession = async () => {
       try {
-        const token = await SecureStore.getItemAsync("auth_token");
-        const userData = await SecureStore.getItemAsync("user_data");
+        const token = await storage.getItemAsync("auth_token");
+        const userData = await storage.getItemAsync("user_data");
 
         if (token && userData) {
           setUser(JSON.parse(userData));
@@ -45,14 +45,14 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
   }, []);
 
   const login = async (token: string, userData: User) => {
-    await SecureStore.setItemAsync("auth_token", token);
-    await SecureStore.setItemAsync("user_data", JSON.stringify(userData));
+    await storage.setItemAsync("auth_token", token);
+    await storage.setItemAsync("user_data", JSON.stringify(userData));
     setUser(userData);
   };
 
   const logout = async () => {
-    await SecureStore.deleteItemAsync("auth_token");
-    await SecureStore.deleteItemAsync("user_data");
+    await storage.deleteItemAsync("auth_token");
+    await storage.deleteItemAsync("user_data");
     setUser(null);
     queryClient.clear();
   };
