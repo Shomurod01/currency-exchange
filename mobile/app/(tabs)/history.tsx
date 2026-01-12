@@ -62,6 +62,38 @@ export default function HistoryScreen() {
   const renderItem = ({ item }: { item: Transaction }) => {
     const isExchange = item.transaction_type === "BUY" || item.transaction_type === "SELL";
 
+    // For BUY: you receive to_currency, spend from_currency (PLN)
+    // For SELL: you spend from_currency, receive to_currency (PLN)
+    const getPrimaryDisplay = () => {
+      if (item.transaction_type === "BUY") {
+        // Show what you received (foreign currency)
+        return { sign: "+", amount: item.to_amount, currency: item.to_currency };
+      } else if (item.transaction_type === "SELL") {
+        // Show what you sold (foreign currency)
+        return { sign: "-", amount: item.from_amount, currency: item.from_currency };
+      }
+      // For DEPOSIT/WITHDRAWAL
+      return {
+        sign: item.transaction_type === "DEPOSIT" ? "+" : "-",
+        amount: item.from_amount,
+        currency: item.from_currency,
+      };
+    };
+
+    const getSecondaryDisplay = () => {
+      if (!isExchange) return null;
+      if (item.transaction_type === "BUY") {
+        // Show what you spent (PLN)
+        return { sign: "-", amount: item.from_amount, currency: item.from_currency };
+      } else {
+        // SELL: show what you received (PLN)
+        return { sign: "+", amount: item.to_amount, currency: item.to_currency };
+      }
+    };
+
+    const primary = getPrimaryDisplay();
+    const secondary = getSecondaryDisplay();
+
     return (
       <View style={styles.card}>
         <View style={styles.iconBox}>
@@ -71,17 +103,16 @@ export default function HistoryScreen() {
           <View style={styles.row}>
             <Text style={styles.type}>{item.transaction_type}</Text>
             <Text style={[styles.amount, { color: getAmountColor(item.transaction_type) }]}>
-              {item.transaction_type === "DEPOSIT" || item.transaction_type === "BUY" ? "+" : "-"}
-              {item.from_amount.toFixed(2)} {item.from_currency}
+              {primary.sign}{primary.amount?.toFixed(2)} {primary.currency}
             </Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.date}>
               {format(new Date(item.created_at), "MMM d, yyyy HH:mm")}
             </Text>
-            {isExchange && item.to_amount && (
+            {secondary && (
               <Text style={styles.secondaryAmount}>
-                {item.transaction_type === "BUY" ? "-" : "+"}{item.to_amount.toFixed(2)} {item.to_currency}
+                {secondary.sign}{secondary.amount?.toFixed(2)} {secondary.currency}
               </Text>
             )}
           </View>

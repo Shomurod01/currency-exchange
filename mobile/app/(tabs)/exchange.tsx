@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   ScrollView,
 } from "react-native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,6 +15,7 @@ import { apiClient } from "@/api/client";
 import { Colors } from "@/constants/colors";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowDownUp } from "lucide-react-native";
+import { showAlert } from "@/utils/alert";
 
 interface Rate {
   currency_code: string;
@@ -50,14 +50,14 @@ export default function ExchangeScreen() {
       return response.data;
     },
     onSuccess: () => {
-      Alert.alert("Success", "Transaction completed successfully!");
+      showAlert("Success", "Transaction completed successfully!");
       setAmount("");
       queryClient.invalidateQueries({ queryKey: ["balance"] });
       queryClient.invalidateQueries({ queryKey: ["history"] });
     },
     onError: (error: any) => {
       const message = error.response?.data?.error || error.response?.data?.message || "Exchange failed. Please try again.";
-      Alert.alert("Error", message);
+      showAlert("Error", message);
     },
   });
 
@@ -125,7 +125,7 @@ export default function ExchangeScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>
-                  Amount ({type === "BUY" ? currencyCode : "PLN"})
+                  Amount ({currencyCode})
                 </Text>
                 <TextInput
                   style={styles.input}
@@ -153,9 +153,9 @@ export default function ExchangeScreen() {
                   </Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Total Cost</Text>
+                  <Text style={styles.summaryLabel}>{type === "BUY" ? "Total Cost" : "You Receive"}</Text>
                   <Text style={styles.totalValue}>
-                    {estimatedTotal} {type === "BUY" ? "PLN" : "PLN"}
+                    {estimatedTotal} PLN
                   </Text>
                 </View>
               </View>

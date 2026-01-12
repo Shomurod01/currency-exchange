@@ -1,18 +1,16 @@
 import React from "react";
-import { StyleSheet, Text, View, TouchableOpacity, Alert, ScrollView } from "react-native";
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from "react-native";
 import { useAuth } from "@/context/auth";
 import { Colors } from "@/constants/colors";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { User, LogOut, ChevronRight, Settings, Shield, HelpCircle } from "lucide-react-native";
+import { showConfirm } from "@/utils/alert";
 
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
-    Alert.alert("Sign Out", "Are you sure you want to sign out?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign Out", style: "destructive", onPress: logout },
-    ]);
+    showConfirm("Sign Out", "Are you sure you want to sign out?", logout);
   };
 
   const menuItems = [
