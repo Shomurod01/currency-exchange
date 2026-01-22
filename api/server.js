@@ -15,14 +15,14 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+ 
 app.use(cors());
 app.use(express.json());
 
-// Initialize database
+ 
 initDatabase();
 
-// Routes
+ 
 app.get('/', (req, res) => {
   res.json({
     message: 'Currency Exchange API',
@@ -41,7 +41,7 @@ app.use('/api/balance', authenticateToken, balanceRoutes);
 app.use('/api/transactions', authenticateToken, transactionRoutes);
 app.use('/api/rates', ratesRoutes);
 
-// Error handling
+ 
 app.use(errorHandler);
 
 app.listen(PORT, () => {

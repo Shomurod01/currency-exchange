@@ -3,7 +3,7 @@ import Database from 'better-sqlite3';
 const db = new Database('currency_exchange.db');
 
 export const initDatabase = () => {
-  // Users table
+ 
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,7 +15,7 @@ export const initDatabase = () => {
     )
   `);
 
-  // Wallets table - stores currency balances for each user
+ 
   db.exec(`
     CREATE TABLE IF NOT EXISTS wallets (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,7 +29,7 @@ export const initDatabase = () => {
     )
   `);
 
-  // Transactions table - records all buy/sell operations
+ 
   db.exec(`
     CREATE TABLE IF NOT EXISTS transactions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,7 +46,7 @@ export const initDatabase = () => {
     )
   `);
 
-  // Exchange rates cache table
+ 
   db.exec(`
     CREATE TABLE IF NOT EXISTS exchange_rates (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -58,7 +58,7 @@ export const initDatabase = () => {
     )
   `);
 
-  // Historical rates table
+ 
   db.exec(`
     CREATE TABLE IF NOT EXISTS historical_rates (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,7 +70,7 @@ export const initDatabase = () => {
     )
   `);
 
-  // Indexes for performance
+ 
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_wallets_user ON wallets(user_id);
     CREATE INDEX IF NOT EXISTS idx_transactions_user ON transactions(user_id);

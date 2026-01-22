@@ -128,15 +128,15 @@ The system consists of three main modules:
 
 | Stage | Description | Deadline | Responsible Person |
 |-------|-------------|----------|-------------------|
-| 1 | Requirements Analysis | Week 1 | [Name] |
-| 2 | Database Schema Design | Week 2 | [Name] |
-| 3 | Backend API Development | Week 3-4 | [Name] |
-| 4 | Mobile App UI/UX Design | Week 3 | [Name] |
-| 5 | Mobile App Core Features | Week 4-5 | [Name] |
-| 6 | API Integration | Week 5-6 | [Name] |
-| 7 | Testing & Bug Fixes | Week 6-7 | [Name] |
-| 8 | Documentation | Week 7 | [Name] |
-| 9 | Final Presentation | Week 8 | [Name] |
+| 1 | Requirements Analysis | Week 1 | Shomurod Mamadjonov |
+| 2 | Database Schema Design | Week 1 | Shomurod Mamadjonov |
+| 3 | Backend API Development | Week 1 | Shomurod Mamadjonov |
+| 4 | Mobile App UI/UX Design | Week 2 | Shomurod Mamadjonov |
+| 5 | Mobile App Core Features | Week 2 | Shomurod Mamadjonov |
+| 6 | API Integration | Week 2 | Shomurod Mamadjonov |
+| 7 | Testing & Bug Fixes | Week 3 | Shomurod Mamadjonov |
+| 8 | Documentation | Week 3 | Shomurod Mamadjonov |
+| 9 | Final Presentation | Week 3 | Shomurod Mamadjonov |
 
 ---
 

@@ -32,7 +32,6 @@ export default function LoginScreen() {
     },
     onSuccess: (data) => {
       login(data.token, data.user);
-      // Navigation is handled by the AuthContext effect
     },
     onError: (error: any) => {
       const message = error.response?.data?.error || error.response?.data?.message || "Login failed. Please try again.";

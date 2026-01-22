@@ -3,7 +3,7 @@ import db from '../database.js';
 
 const router = express.Router();
 
-// Get all wallet balances
+ 
 router.get('/', (req, res) => {
   try {
     const wallets = db.prepare(`
@@ -20,7 +20,7 @@ router.get('/', (req, res) => {
   }
 });
 
-// Deposit funds (simulated virtual transfer)
+ 
 router.post('/deposit', (req, res) => {
   try {
     const { amount, currency = 'PLN' } = req.body;
@@ -29,7 +29,7 @@ router.post('/deposit', (req, res) => {
       return res.status(400).json({ error: 'Invalid amount' });
     }
 
-    // Check if wallet exists, create if not
+    
     let wallet = db.prepare(
       'SELECT id, balance FROM wallets WHERE user_id = ? AND currency_code = ?'
     ).get(req.user.userId, currency);
@@ -44,13 +44,13 @@ router.post('/deposit', (req, res) => {
       ).run(amount, wallet.id);
     }
 
-    // Record transaction
+    
     db.prepare(`
       INSERT INTO transactions (user_id, transaction_type, from_currency, to_currency, from_amount, to_amount, exchange_rate)
       VALUES (?, 'DEPOSIT', ?, ?, ?, ?, 1.0)
     `).run(req.user.userId, currency, currency, amount, amount);
 
-    // Get updated balance
+    
     wallet = db.prepare(
       'SELECT balance FROM wallets WHERE user_id = ? AND currency_code = ?'
     ).get(req.user.userId, currency);

@@ -2,18 +2,17 @@ import axios from "axios";
 import storage from "@/utils/storage";
 import { Platform } from "react-native";
 
-// For physical devices, use your computer's local network IP
-// For Android Emulator: 10.0.2.2
-// For iOS Simulator/Web: localhost
 const getBaseUrl = () => {
   if (Platform.OS === "android") {
-    // Android Emulator uses 10.0.2.2 to reach host machine
+
     return "http://10.0.2.2:3000";
+
   } else if (Platform.OS === "web") {
-    // Web can use localhost
+
     return "http://localhost:3000";
+
   } else {
-    // iOS - for physical devices, use your computer's local network IP
+
     return "http://192.168.96.13:3000"; // if wifi changes, we should change it
   }
 };
