@@ -1,6 +1,8 @@
 import express from 'express';
 import axios from 'axios';
 import db from '../database.js';
+import { authenticateToken } from '../middleware/auth.js';
+import { isCurrencyCode, toInteger } from '../validation.js';
 
 const router = express.Router();
 const NBP_API_BASE = 'https://api.nbp.pl/api';
@@ -107,9 +109,14 @@ router.get('/currency/:code', async (req, res) => {
 
  
 router.get('/history/:code', async (req, res) => {
+  const code = req.params.code.toUpperCase();
+  const days = toInteger(req.query.days, 30, 1, 93); // NBP answers for at most 93 days
+
+  if (!isCurrencyCode(code)) {
+    return res.status(400).json({ error: 'Invalid currency' });
+  }
+
   try {
-    const { code } = req.params;
-    const { days = 30 } = req.query;
 
     
     const endDate = new Date().toISOString().split('T')[0];
@@ -132,11 +139,11 @@ router.get('/history/:code', async (req, res) => {
     `);
 
     for (const item of historicalData) {
-      insertStmt.run(code.toUpperCase(), item.rate, item.date);
+      insertStmt.run(code, item.rate, item.date);
     }
 
     res.json({ 
-      currency: code.toUpperCase(),
+      currency: code,
       rates: historicalData
     });
   } catch (error) {
@@ -147,11 +154,11 @@ router.get('/history/:code', async (req, res) => {
       WHERE currency_code = ? 
       ORDER BY date DESC 
       LIMIT ?
-    `).all(req.params.code.toUpperCase(), parseInt(req.query.days || 30));
+    `).all(code, days);
 
     if (cached.length > 0) {
       return res.json({ 
-        currency: req.params.code.toUpperCase(),
+        currency: code,
         rates: cached,
         source: 'cache'
       });
@@ -162,7 +169,7 @@ router.get('/history/:code', async (req, res) => {
 });
 
  
-router.post('/refresh', async (req, res) => {
+router.post('/refresh', authenticateToken, async (req, res) => {
   try {
     const rates = await fetchAndCacheRates();
     res.json({ 

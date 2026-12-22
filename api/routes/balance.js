@@ -1,5 +1,6 @@
 import express from 'express';
 import db from '../database.js';
+import { isCurrencyCode, isValidAmount } from '../validation.js';
 
 const router = express.Router();
 
@@ -25,8 +26,12 @@ router.post('/deposit', (req, res) => {
   try {
     const { amount, currency = 'PLN' } = req.body;
 
-    if (!amount || amount <= 0) {
+    if (!isValidAmount(amount)) {
       return res.status(400).json({ error: 'Invalid amount' });
+    }
+
+    if (!isCurrencyCode(currency)) {
+      return res.status(400).json({ error: 'Invalid currency' });
     }
 
     

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import bcrypt from 'bcrypt';
 import db from '../database.js';
@@ -5,13 +6,17 @@ import { generateToken, authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
+const GUEST_BALANCE_PLN = 10000;
+
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
  
 router.post('/register', async (req, res) => {
   try {
     const { email, password, fullName } = req.body;
 
     
-    if (!email || !password || !fullName) {
+    if (!isText(email) || !isText(password) || !isText(fullName)) {
       return res.status(400).json({ error: 'All fields are required' });
     }
 
@@ -59,11 +64,43 @@ router.post('/register', async (req, res) => {
 });
 
  
+// A throwaway account with virtual money, so the app can be tried without registering.
+router.post('/guest', (req, res) => {
+  try {
+    const email = `guest-${crypto.randomUUID()}@guest.invalid`;
+    const fullName = 'Guest';
+
+    const createGuest = db.transaction(() => {
+      // '!' is not a bcrypt hash, so nobody can sign in to this account with a password.
+      const { lastInsertRowid } = db.prepare(
+        'INSERT INTO users (email, password_hash, full_name) VALUES (?, ?, ?)'
+      ).run(email, '!', fullName);
+
+      db.prepare(
+        'INSERT INTO wallets (user_id, currency_code, balance) VALUES (?, ?, ?)'
+      ).run(lastInsertRowid, 'PLN', GUEST_BALANCE_PLN);
+
+      return lastInsertRowid;
+    });
+
+    const id = createGuest();
+
+    res.status(201).json({
+      message: 'Guest account created',
+      token: generateToken(id, email),
+      user: { id, email, fullName }
+    });
+  } catch (error) {
+    console.error('Guest login error:', error);
+    res.status(500).json({ error: 'Guest login failed' });
+  }
+});
+
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!isText(email) || !isText(password)) {
       return res.status(400).json({ error: 'Email and password required' });
     }
 

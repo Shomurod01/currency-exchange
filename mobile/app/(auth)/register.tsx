@@ -8,13 +8,13 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from "react-native";
 import { Link } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/context/auth";
 import { Colors } from "@/constants/colors";
+import { showAlert } from "@/utils/alert";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function RegisterScreen() {
@@ -37,7 +37,7 @@ export default function RegisterScreen() {
     },
     onError: (error: any) => {
       const message = error.response?.data?.error || error.response?.data?.message || "Registration failed. Please try again.";
-      Alert.alert("Error", message);
+      showAlert("Error", message);
     },
   });
 

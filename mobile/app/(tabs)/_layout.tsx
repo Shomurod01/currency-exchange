@@ -15,7 +15,7 @@ export default function TabLayout() {
           backgroundColor: Colors.surface,
           borderTopWidth: 1,
           borderTopColor: Colors.border,
-          height: Platform.OS === 'ios' ? 88 : 60,
+          height: Platform.select({ ios: 88, web: 72, default: 60 }),
           paddingBottom: Platform.OS === 'ios' ? 28 : 8,
           paddingTop: 8,
         },

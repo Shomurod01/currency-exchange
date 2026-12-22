@@ -1,12 +1,16 @@
 import express from 'express';
 import db from '../database.js';
+import { isCurrencyCode, isValidAmount, toInteger } from '../validation.js';
+
+const BASE_CURRENCY = 'PLN';
 
 const router = express.Router();
 
  
 router.get('/history', (req, res) => {
   try {
-    const { limit = 50, offset = 0 } = req.query;
+    const limit = toInteger(req.query.limit, 50, 1, 100);
+    const offset = toInteger(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
 
     const transactions = db.prepare(`
       SELECT 
@@ -21,9 +25,9 @@ router.get('/history', (req, res) => {
         created_at
       FROM transactions
       WHERE user_id = ?
-      ORDER BY created_at DESC
+      ORDER BY created_at DESC, id DESC
       LIMIT ? OFFSET ?
-    `).all(req.user.userId, parseInt(limit), parseInt(offset));
+    `).all(req.user.userId, limit, offset);
 
     const total = db.prepare(
       'SELECT COUNT(*) as count FROM transactions WHERE user_id = ?'
@@ -33,8 +37,8 @@ router.get('/history', (req, res) => {
       transactions,
       pagination: {
         total: total.count,
-        limit: parseInt(limit),
-        offset: parseInt(offset)
+        limit,
+        offset
       }
     });
   } catch (error) {
@@ -49,12 +53,22 @@ router.post('/exchange', (req, res) => {
     const { fromCurrency, toCurrency, amount, type } = data; 
 
     
-    if (!fromCurrency || !toCurrency || !amount || amount <= 0) {
+    if (
+      !isCurrencyCode(fromCurrency) ||
+      !isCurrencyCode(toCurrency) ||
+      !isValidAmount(amount) ||
+      !['BUY', 'SELL'].includes(type)
+    ) {
       throw new Error('Invalid transaction parameters');
     }
 
     if (fromCurrency === toCurrency) {
       throw new Error('Cannot exchange same currency');
+    }
+
+    // Rates are quoted against PLN, so one side of every exchange is PLN.
+    if ((type === 'BUY' ? fromCurrency : toCurrency) !== BASE_CURRENCY) {
+      throw new Error(`Currencies are exchanged against ${BASE_CURRENCY} only`);
     }
 
     
