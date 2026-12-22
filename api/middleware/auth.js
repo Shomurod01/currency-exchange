@@ -1,6 +1,9 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import db from '../database.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+// Without a configured secret a random one is used, so sessions end when the server restarts.
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
 export const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -12,7 +15,12 @@ export const authenticateToken = (req, res, next) => {
 
   jwt.verify(token, JWT_SECRET, (err, user) => {
     if (err) {
-      return res.status(403).json({ error: 'Invalid or expired token' });
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+
+    // The account may be gone, for example after the database was reset.
+    if (!db.prepare('SELECT 1 FROM users WHERE id = ? AND email = ?').get(user.userId, user.email)) {
+      return res.status(401).json({ error: 'Account no longer exists' });
     }
     req.user = user;
     next();

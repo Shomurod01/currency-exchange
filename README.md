@@ -191,6 +191,7 @@ The system consists of three main modules:
 ### Backend Setup
 ```bash
 cd api
+cp .env.example .env   # then set JWT_SECRET
 npm install
 npm run dev  # Starts server on http://localhost:3000
 ```
@@ -214,3 +215,14 @@ npx expo start  # Start Expo development server
 
 See [api/api.md](./api/api.md) for complete API documentation
 
+### One server for the API and the web app
+
+```bash
+cd mobile && npm ci && npm run build:web
+cd ../api && npm ci && npm start
+```
+
+When `mobile/dist` exists, the API serves the web version of the app at `/` and
+its own summary at `/api`. "Try as a guest" on the login screen creates a
+throwaway account with virtual money. For a phone build, set
+`EXPO_PUBLIC_API_URL` to the address of the API.

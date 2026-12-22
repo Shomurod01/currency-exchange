@@ -374,7 +374,7 @@ Entity (from DB): `exchange_rates`
 
 - **cURL**
   ```bash
-  curl -X POST http://localhost:3000/api/rates/refresh
+  curl -X POST http://localhost:3000/api/rates/refresh -H "Authorization: Bearer <jwt>"
   ```
 
 ---

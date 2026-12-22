@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, TextInput, ActivityIndicator, Alert } from "react-native";
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { Colors } from "@/constants/colors";
+import { showAlert } from "@/utils/alert";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Plus } from "lucide-react-native";
 
@@ -32,14 +33,14 @@ export default function BalanceScreen() {
       return response.data;
     },
     onSuccess: () => {
-      Alert.alert("Success", "Deposit successful!");
+      showAlert("Success", "Deposit successful!");
       setDepositAmount("");
       queryClient.invalidateQueries({ queryKey: ["balance"] });
       queryClient.invalidateQueries({ queryKey: ["history"] });
     },
     onError: (error: any) => {
       const message = error.response?.data?.error || error.response?.data?.message || "Deposit failed. Please try again.";
-      Alert.alert("Error", message);
+      showAlert("Error", message);
     },
   });
 

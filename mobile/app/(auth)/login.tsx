@@ -8,13 +8,13 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from "react-native";
 import { Link } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/context/auth";
 import { Colors } from "@/constants/colors";
+import { showAlert } from "@/utils/alert";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function LoginScreen() {
@@ -35,7 +35,17 @@ export default function LoginScreen() {
     },
     onError: (error: any) => {
       const message = error.response?.data?.error || error.response?.data?.message || "Login failed. Please try again.";
-      Alert.alert("Error", message);
+      showAlert("Error", message);
+    },
+  });
+
+  const guestMutation = useMutation({
+    mutationFn: async () => (await apiClient.post("/api/auth/guest")).data,
+    onSuccess: (data) => {
+      login(data.token, data.user);
+    },
+    onError: () => {
+      showAlert("Error", "Could not start a guest session. Please try again.");
     },
   });
 
@@ -90,6 +100,24 @@ export default function LoginScreen() {
               <Text style={styles.buttonText}>Sign In</Text>
             )}
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.guestButton,
+              guestMutation.isPending && styles.buttonDisabled,
+            ]}
+            onPress={() => guestMutation.mutate()}
+            disabled={guestMutation.isPending}
+          >
+            {guestMutation.isPending ? (
+              <ActivityIndicator color={Colors.primary} />
+            ) : (
+              <Text style={styles.guestButtonText}>Try as a guest</Text>
+            )}
+          </TouchableOpacity>
+          <Text style={styles.guestNote}>
+            No sign-up. You get 10 000 PLN of virtual money.
+          </Text>
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>Don&apos;t have an account? </Text>
@@ -162,6 +190,24 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  guestButton: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    alignItems: "center",
+  },
+  guestButtonText: {
+    color: Colors.primary,
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  guestNote: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    textAlign: "center",
+    marginTop: -8,
   },
   footer: {
     flexDirection: "row",

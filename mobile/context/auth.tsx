@@ -1,5 +1,6 @@
 import createContextHook from "@nkzw/create-context-hook";
 import { useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "@/api/client";
 import storage from "@/utils/storage";
 import { useRouter, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
@@ -56,6 +57,17 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     setUser(null);
     queryClient.clear();
   };
+
+  // The server no longer accepts this session: go back to the login screen
+  useEffect(() => {
+    const id = apiClient.interceptors.response.use(undefined, async (error) => {
+      if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+        await logout();
+      }
+      return Promise.reject(error);
+    });
+    return () => apiClient.interceptors.response.eject(id);
+  });
 
   useEffect(() => {
     if (!isReady) return;

@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 
-const db = new Database('currency_exchange.db');
+const db = new Database(process.env.DATABASE_PATH || 'currency_exchange.db');
 
 export const initDatabase = () => {
  
